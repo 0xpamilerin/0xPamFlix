@@ -1,0 +1,8 @@
+[build]
+  functions = "netlify/functions"
+
+# Redirect /api/tmdb/* requests to the serverless function
+[[redirects]]
+  from = "/api/tmdb/*"
+  to = "/.netlify/functions/tmdb/:splat"
+  status = 200
