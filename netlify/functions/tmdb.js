@@ -2,8 +2,10 @@ const API_BASE = 'https://api.themoviedb.org/3';
 
 exports.handler = async (event) => {
   // Extract the TMDb path from the request
-  // e.g. /.netlify/functions/tmdb/movie/popular → movie/popular
-  const tmdbPath = event.path.replace(/^\/?\.netlify\/functions\/tmdb\/?/, '');
+  // e.g. /.netlify/functions/tmdb/movie/popular OR /api/tmdb/movie/popular
+  const tmdbPath = event.path
+    .replace(/^\/?\.netlify\/functions\/tmdb\/?/, '')
+    .replace(/^\/?api\/tmdb\/?/, '');
 
   if (!tmdbPath) {
     return {
