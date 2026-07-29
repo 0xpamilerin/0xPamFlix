@@ -9,12 +9,13 @@ const IMG_BASE   = 'https://image.tmdb.org/t/p/w500';
 const IMG_W1280  = 'https://image.tmdb.org/t/p/w1280';
 
 // --- State ---
-let currentCategory = 'popular';
-let currentGenreId  = null;   // active genre filter (null = all)
-let currentQuery    = '';
-let currentPage     = 1;
-let totalPages      = 1;
-let isLoading       = false;   // guard against concurrent fetches
+let currentCategory     = 'popular';
+let lastRealCategory    = 'popular'; // tracks last valid TMDb category (not genre_ or search)
+let currentGenreId      = null;   // active genre filter (null = all)
+let currentQuery        = '';
+let currentPage         = 1;
+let totalPages          = 1;
+let isLoading           = false;   // guard against concurrent fetches
 
 // --- DOM element cache ---
 const DOM = {
@@ -193,8 +194,9 @@ function onGenrePillClick(clickedBtn, genreId) {
     currentGenreId = genreId;
 
     if (genreId === null) {
-        // "All" — go back to current category
-        loadMovies(currentCategory === 'watchlist' ? 'popular' : currentCategory);
+        // "All" pill — restore the last real category (popular/top_rated/etc)
+        // Do NOT use currentCategory here — it may be 'genre_28' etc. after a genre filter
+        loadMovies(lastRealCategory);
     } else {
         loadByGenre(genreId);
     }
@@ -208,6 +210,7 @@ function clearGenreFilter() {
 }
 
 async function loadByGenre(genreId, page = 1) {
+    // Note: do NOT update lastRealCategory here — genre_ is not a valid TMDb category endpoint
     currentCategory = `genre_${genreId}`;
     currentQuery    = '';
     currentPage     = page;
@@ -259,9 +262,10 @@ async function loadMovies(category, page = 1) {
     setActiveNav(category);
     clearGenreFilter();
 
-    currentCategory = category;
-    currentQuery    = '';
-    currentPage     = page;
+    currentCategory  = category;
+    lastRealCategory = category; // remember this for when user clicks "All" genre pill
+    currentQuery     = '';
+    currentPage      = page;
 
     if (page === 1) {
         DOM.grid.innerHTML = '';
