@@ -14,6 +14,14 @@ exports.handler = async (event) => {
     };
   }
 
+  // Guard: fail fast with a clear error if the API key is not configured
+  if (!process.env.TMDB_API_KEY) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: 'Server configuration error: TMDB_API_KEY is not set' }),
+    };
+  }
+
   // Build the TMDb URL
   const url = new URL(`${API_BASE}/${tmdbPath}`);
 
@@ -34,7 +42,9 @@ exports.handler = async (event) => {
       statusCode: response.status,
       headers: {
         'Content-Type': 'application/json',
-        'Cache-Control': 's-maxage=300, stale-while-revalidate=60',
+        'Access-Control-Allow-Origin': '*',
+        // CDN caches for 5 min; browser caches for 5 min
+        'Cache-Control': 'public, s-maxage=300, max-age=300, stale-while-revalidate=60',
       },
       body: JSON.stringify(data),
     };
