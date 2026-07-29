@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="MovieStream - Browse, search, and discover popular, top rated, and upcoming movies powered by TMDb.">
-    <title>MovieStream - Watch & Download Movies</title>
+    <meta name="description" content="0xPamFlix - Browse, search, and discover popular, top rated, and upcoming movies powered by TMDb.">
+    <title>0xPamFlix - Watch &amp; Download Movies</title>
     <!-- Preconnect to external domains to cut DNS + TLS latency -->
     <link rel="preconnect" href="https://image.tmdb.org">
     <link rel="preconnect" href="https://www.youtube.com">
@@ -12,65 +12,79 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-gray-900 text-white">
+<body>
     <!-- Movie Detail Modal -->
     <div id="movieModal" class="modal">
-        <div class="bg-gray-800 rounded-lg max-w-4xl w-full mx-4 my-8">
+        <div class="modal-box rounded-lg max-w-4xl w-full mx-4 my-8">
             <div id="modalContent"></div>
         </div>
     </div>
 
     <!-- Header -->
-    <header class="bg-gray-800 shadow-lg sticky top-0 z-50">
+    <header class="site-header shadow-lg sticky top-0 z-50">
         <div class="container mx-auto px-4 py-4">
             <div class="flex items-center justify-between flex-wrap gap-4">
                 <!-- Logo -->
-                <h1 class="text-2xl md:text-3xl font-bold text-green-500">
-                    🎬Ade<span class="text-orange-500">k</span>
+                <h1 class="text-2xl md:text-3xl font-bold" style="color: var(--accent-green)">
+                    🎬Ade<span style="color: var(--accent-orange)">k</span>
                 </h1>
-                
-                <!-- Navigation - Hidden on mobile, shown on larger screens -->
-                <nav class="hidden lg:flex gap-6">
-                    <button onclick="loadMovies('popular')" data-category="popular" class="nav-btn text-gray-300 hover:text-white font-semibold">Popular</button>
-                    <button onclick="loadMovies('top_rated')" data-category="top_rated" class="nav-btn text-gray-300 hover:text-white font-semibold">Top Rated</button>
-                    <button onclick="loadMovies('now_playing')" data-category="now_playing" class="nav-btn text-gray-300 hover:text-white font-semibold">Now Playing</button>
-                    <button onclick="loadMovies('upcoming')" data-category="upcoming" class="nav-btn text-gray-300 hover:text-white font-semibold">Upcoming</button>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex gap-6" id="desktopNav">
+                    <button data-category="popular"     class="nav-btn font-semibold">Popular</button>
+                    <button data-category="top_rated"   class="nav-btn font-semibold">Top Rated</button>
+                    <button data-category="now_playing" class="nav-btn font-semibold">Now Playing</button>
+                    <button data-category="upcoming"    class="nav-btn font-semibold">Upcoming</button>
+                    <button data-category="watchlist"   class="nav-btn font-semibold">❤️ Watchlist <span id="watchlistCount" class="watchlist-count hidden"></span></button>
                 </nav>
 
-                <!-- Search -->
-                <div class="flex items-center gap-2">
-                    <input 
-                        type="text" 
+                <!-- Right Controls: Search + Theme Toggle -->
+                <div class="flex items-center gap-3">
+                    <input
+                        type="text"
                         id="searchInput"
                         placeholder="Search movies..."
-                        class="px-4 py-2 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-40 md:w-64"
+                        class="search-input px-4 py-2 rounded-lg focus:outline-none focus:ring-2 w-36 md:w-56"
                     />
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark/light mode" title="Toggle theme">🌙</button>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- Mobile Navigation -->
-    <nav class="bg-gray-800 border-t border-gray-700 lg:hidden">
+    <nav class="site-header border-t nav-border lg:hidden" id="mobileNav">
         <div class="container mx-auto px-4">
             <div class="flex gap-3 py-3 overflow-x-auto">
-                <button onclick="loadMovies('popular')" data-category="popular" class="nav-btn text-gray-300 hover:text-white font-semibold whitespace-nowrap text-sm">Popular</button>
-                <button onclick="loadMovies('top_rated')" data-category="top_rated" class="nav-btn text-gray-300 hover:text-white font-semibold whitespace-nowrap text-sm">Top Rated</button>
-                <button onclick="loadMovies('now_playing')" data-category="now_playing" class="nav-btn text-gray-300 hover:text-white font-semibold whitespace-nowrap text-sm">Now Playing</button>
-                <button onclick="loadMovies('upcoming')" data-category="upcoming" class="nav-btn text-gray-300 hover:text-white font-semibold whitespace-nowrap text-sm">Upcoming</button>
+                <button data-category="popular"     class="nav-btn font-semibold whitespace-nowrap text-sm">Popular</button>
+                <button data-category="top_rated"   class="nav-btn font-semibold whitespace-nowrap text-sm">Top Rated</button>
+                <button data-category="now_playing" class="nav-btn font-semibold whitespace-nowrap text-sm">Now Playing</button>
+                <button data-category="upcoming"    class="nav-btn font-semibold whitespace-nowrap text-sm">Upcoming</button>
+                <button data-category="watchlist"   class="nav-btn font-semibold whitespace-nowrap text-sm">❤️ Watchlist</button>
             </div>
         </div>
     </nav>
 
+    <!-- Genre Filter Bar -->
+    <div class="genre-bar" id="genreBar">
+        <div class="container mx-auto px-4">
+            <div class="flex gap-2 py-3 overflow-x-auto genre-scroll">
+                <span class="genre-loading text-sm" style="color: var(--text-muted)">Loading genres…</span>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Content -->
     <main class="container mx-auto px-4 py-8">
-        <h2 id="categoryTitle" class="text-2xl font-bold mb-6">Popular Movies</h2>
+        <h2 id="categoryTitle" class="text-2xl font-bold mb-6" style="color: var(--text-primary)">Popular Movies</h2>
         <div id="moviesGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
             <!-- Movies will be loaded here -->
         </div>
         <div id="loadingSpinner" class="hidden text-center py-12">
             <div class="inline-block w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
         </div>
+        <!-- Infinite scroll sentinel -->
+        <div id="scrollSentinel" class="h-4"></div>
     </main>
 
     <script src="script.js"></script>
