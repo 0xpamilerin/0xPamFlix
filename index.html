@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="0xPamFlix - Browse, search, and discover popular, top rated, and upcoming movies powered by TMDb.">
-    <title>0xPamFlix - Watch &amp; Download Movies</title>
+    <meta name="description" content="0xPamFlix - Browse, search, and discover movies and TV shows powered by TMDb.">
+    <title>0xPamFlix - Watch Movies &amp; TV Shows</title>
     <!-- Preconnect to external domains to cut DNS + TLS latency -->
     <link rel="preconnect" href="https://image.tmdb.org">
     <link rel="preconnect" href="https://www.youtube.com">
@@ -13,14 +13,28 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Movie Detail Modal -->
+    <!-- ================================================
+         Movie Detail Modal
+         ================================================ -->
     <div id="movieModal" class="modal">
         <div class="modal-box rounded-lg max-w-4xl w-full mx-4 my-8">
             <div id="modalContent"></div>
         </div>
     </div>
 
-    <!-- Header -->
+    <!-- ================================================
+         Toast Notification Container
+         ================================================ -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ================================================
+         Back to Top Button
+         ================================================ -->
+    <button id="backToTop" class="back-to-top hidden" aria-label="Scroll back to top" title="Back to top">&#8679;</button>
+
+    <!-- ================================================
+         Header
+         ================================================ -->
     <header class="site-header shadow-lg sticky top-0 z-50">
         <div class="container mx-auto px-4 py-4">
             <div class="flex items-center justify-between flex-wrap gap-4">
@@ -30,12 +44,17 @@
                 </h1>
 
                 <!-- Desktop Navigation -->
-                <nav class="hidden lg:flex gap-6" id="desktopNav">
-                    <button data-category="popular"     class="nav-btn font-semibold">Popular</button>
-                    <button data-category="top_rated"   class="nav-btn font-semibold">Top Rated</button>
-                    <button data-category="now_playing" class="nav-btn font-semibold">Now Playing</button>
-                    <button data-category="upcoming"    class="nav-btn font-semibold">Upcoming</button>
-                    <button data-category="watchlist"   class="nav-btn font-semibold">❤️ Watchlist <span id="watchlistCount" class="watchlist-count hidden"></span></button>
+                <nav class="hidden lg:flex items-center gap-6" id="desktopNav">
+                    <button data-category="popular"      data-media="movie" class="nav-btn font-semibold">Popular</button>
+                    <button data-category="top_rated"    data-media="movie" class="nav-btn font-semibold">Top Rated</button>
+                    <button data-category="now_playing"  data-media="movie" class="nav-btn font-semibold">Now Playing</button>
+                    <button data-category="upcoming"     data-media="movie" class="nav-btn font-semibold">Upcoming</button>
+                    <span class="nav-divider" aria-hidden="true">|</span>
+                    <button data-category="tv_popular"   data-media="tv"    class="nav-btn font-semibold">&#128250; TV Shows</button>
+                    <button data-category="watchlist"    data-media="movie" class="nav-btn font-semibold">
+                        &#10084;&#65039; Watchlist
+                        <span id="watchlistCount" class="watchlist-count hidden"></span>
+                    </button>
                 </nav>
 
                 <!-- Right Controls: Search + Theme Toggle -->
@@ -43,8 +62,10 @@
                     <input
                         type="text"
                         id="searchInput"
-                        placeholder="Search movies..."
+                        placeholder="Search movies &amp; shows..."
                         class="search-input px-4 py-2 rounded-lg focus:outline-none focus:ring-2 w-36 md:w-56"
+                        autocomplete="off"
+                        spellcheck="false"
                     />
                     <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark/light mode" title="Toggle theme">🌙</button>
                 </div>
@@ -52,33 +73,58 @@
         </div>
     </header>
 
-    <!-- Mobile Navigation -->
-    <nav class="site-header border-t nav-border lg:hidden" id="mobileNav">
+    <!-- ================================================
+         Mobile Navigation
+         ================================================ -->
+    <nav class="site-header border-t nav-border lg:hidden" id="mobileNav" aria-label="Mobile navigation">
         <div class="container mx-auto px-4">
-            <div class="flex gap-3 py-3 overflow-x-auto">
-                <button data-category="popular"     class="nav-btn font-semibold whitespace-nowrap text-sm">Popular</button>
-                <button data-category="top_rated"   class="nav-btn font-semibold whitespace-nowrap text-sm">Top Rated</button>
-                <button data-category="now_playing" class="nav-btn font-semibold whitespace-nowrap text-sm">Now Playing</button>
-                <button data-category="upcoming"    class="nav-btn font-semibold whitespace-nowrap text-sm">Upcoming</button>
-                <button data-category="watchlist"   class="nav-btn font-semibold whitespace-nowrap text-sm">❤️ Watchlist</button>
+            <div class="flex gap-3 py-3 overflow-x-auto mobile-nav-scroll">
+                <button data-category="popular"      data-media="movie" class="nav-btn font-semibold whitespace-nowrap text-sm">Popular</button>
+                <button data-category="top_rated"    data-media="movie" class="nav-btn font-semibold whitespace-nowrap text-sm">Top Rated</button>
+                <button data-category="now_playing"  data-media="movie" class="nav-btn font-semibold whitespace-nowrap text-sm">Now Playing</button>
+                <button data-category="upcoming"     data-media="movie" class="nav-btn font-semibold whitespace-nowrap text-sm">Upcoming</button>
+                <button data-category="tv_popular"   data-media="tv"    class="nav-btn font-semibold whitespace-nowrap text-sm">&#128250; TV</button>
+                <button data-category="watchlist"    data-media="movie" class="nav-btn font-semibold whitespace-nowrap text-sm">
+                    &#10084;&#65039; Watchlist
+                    <span id="watchlistCountMobile" class="watchlist-count hidden"></span>
+                </button>
             </div>
         </div>
     </nav>
 
-    <!-- Genre Filter Bar -->
+    <!-- ================================================
+         Genre Filter Bar
+         ================================================ -->
     <div class="genre-bar" id="genreBar">
         <div class="container mx-auto px-4">
             <div class="flex gap-2 py-3 overflow-x-auto genre-scroll">
-                <span class="genre-loading text-sm" style="color: var(--text-muted)">Loading genres…</span>
+                <span class="genre-loading text-sm" style="color: var(--text-muted)">Loading genres...</span>
             </div>
         </div>
     </div>
 
-    <!-- Main Content -->
+    <!-- ================================================
+         Sort Bar (visible only for genre / discover views)
+         ================================================ -->
+    <div id="sortBar" class="sort-bar hidden">
+        <div class="container mx-auto px-4 py-2 flex items-center gap-3">
+            <label for="sortSelect" class="text-sm font-medium" style="color: var(--text-muted)">Sort by:</label>
+            <select id="sortSelect" class="sort-select">
+                <option value="popularity.desc">Most Popular</option>
+                <option value="vote_average.desc">Highest Rated</option>
+                <option value="release_date.desc">Newest First</option>
+                <option value="title.asc">Title A-Z</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- ================================================
+         Main Content
+         ================================================ -->
     <main class="container mx-auto px-4 py-8">
         <h2 id="categoryTitle" class="text-2xl font-bold mb-6" style="color: var(--text-primary)">Popular Movies</h2>
         <div id="moviesGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            <!-- Movies will be loaded here -->
+            <!-- Content loaded dynamically -->
         </div>
         <div id="loadingSpinner" class="hidden text-center py-12">
             <div class="inline-block w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
